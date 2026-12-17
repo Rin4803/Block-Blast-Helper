@@ -4,9 +4,9 @@
 
 > **สถานะ: Experimental / 0.1.0** — พิกัดและสีตรวจจับอ้างอิงจากภาพเกมตัวอย่างแนวตั้ง ยังต้องทดสอบและปรับเทียบกับโทรศัพท์จริงก่อนใช้ AUTO
 
-## ไฟล์โปรเจกต์
+## Source
 
-ดาวน์โหลดซอร์สทั้งหมดจาก [BlockBlastHelper-Source.zip](./BlockBlastHelper-Source.zip) แล้วแตกไฟล์ จะได้โฟลเดอร์ `BlockBlastHelper` สำหรับเปิดใน Android Studio
+ดาวน์โหลด [BlockBlastHelper-Source.tar.xz](./BlockBlastHelper-Source.tar.xz) แล้วแตกไฟล์ด้วย `tar -xJf BlockBlastHelper-Source.tar.xz` จะได้โฟลเดอร์ `BlockBlastHelper` สำหรับเปิดใน Android Studio
 
 ## Build APK ผ่าน GitHub Actions
 
@@ -23,9 +23,9 @@
 
 ต้องมี JDK 17, Android SDK Platform 35, Android Build Tools 35.0.0 และ Gradle 8.7
 
-แตก ZIP แล้วเปิดโฟลเดอร์ `BlockBlastHelper` ใน Android Studio หรือรัน:
-
 ```bash
+tar -xJf BlockBlastHelper-Source.tar.xz
+cd BlockBlastHelper
 gradle assembleDebug
 ```
 
