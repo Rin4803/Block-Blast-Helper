@@ -72,6 +72,9 @@ jobs:
       - name: Apply v1.0.0 stable guides, tray numbering and precise AUTO drag
         run: python3 scripts/apply-v100-stable-guides.py
 
+      - name: Apply v1.1.0 grid-based recognition and exact AUTO target
+        run: python3 scripts/apply-v110-grid-recognition.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
