@@ -115,7 +115,6 @@ s = replace_once(s,
             addView(gameState)
             addView(status)
             addView(firstRow)
-            addView(makeButton("ปิดปุ่มลอย") { stopSelf() })
         }
         container.addView(header)
         container.addView(controls)
