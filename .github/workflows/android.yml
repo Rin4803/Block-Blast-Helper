@@ -54,6 +54,9 @@ jobs:
       - name: Keep rainbow guide non-blocking and outline-only
         run: python3 scripts/apply-v040b.py
 
+      - name: Apply v0.5.0 calibrated reader and precise AUTO fixes
+        run: python3 scripts/apply-v050-fixes.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
