@@ -71,3 +71,14 @@ jobs:
           path: BlockBlastHelper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload patched Android source for runtime review
+        uses: actions/upload-artifact@v7
+        with:
+          name: BlockBlastHelper-source-review
+          path: |
+            BlockBlastHelper/app/src/main/java/com/example/blockblasthelper/
+            BlockBlastHelper/app/src/main/AndroidManifest.xml
+            BlockBlastHelper/app/build.gradle.kts
+          if-no-files-found: error
+          retention-days: 3
