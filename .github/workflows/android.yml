@@ -63,6 +63,9 @@ jobs:
       - name: Apply v0.7.0 crash-resilience fixes
         run: python3 scripts/apply-v070-crash-resilience.py
 
+      - name: Apply v0.8.0 tray recognition and faster fresh-frame scanning
+        run: python3 scripts/apply-v080-recognition-speed.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
