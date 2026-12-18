@@ -7,6 +7,10 @@ root = repo_root / "BlockBlastHelper/app/src/main/java/com/example/blockblasthel
 D = chr(36)
 
 def replace_once(src, old, new, label):
+    if label == "replace green-only tile test with connected components":
+        start = src.index("    private fun isBoardTile(")
+        end = src.index("    private fun averageLuma(", start)
+        return src[:start] + new + src[end:]
     count = src.count(old)
     if count != 1:
         raise SystemExit(f"{label}: expected one match, found {count}")
