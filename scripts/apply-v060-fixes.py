@@ -48,7 +48,7 @@ s = once(s,
 """        if (best.moves.isEmpty()) return Plan(emptyList(), "ไม่มีชิ้นส่วนใดวางลงกระดานได้ • $scanDiagnostic", boardLeft, boardTop, cellSize, stateSignature)
 """, "diagnostic for no placement")
 
-old_extra = '        val extra = "\\\\nพบชิ้นส่วนที่ยังเหลือ ' + dollar + '{pieces.size} ชิ้น • คำนวณจากชิ้นที่เห็นจริง"'
+old_extra = '        val extra = "' + chr(92) + 'nพบชิ้นส่วนที่ยังเหลือ ' + dollar + '{pieces.size} ชิ้น • คำนวณจากชิ้นที่เห็นจริง"'
 new_extra = '        val extra = "\\\\n$scanDiagnostic • คำนวณจากชิ้นส่วนที่ตรวจพบจริง"'
 s = once(s, old_extra, new_extra, "diagnostic in summary")
 solver.write_text(s)
