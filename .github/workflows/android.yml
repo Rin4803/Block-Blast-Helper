@@ -60,6 +60,9 @@ jobs:
       - name: Apply v0.6.0 visible overlay and scan diagnostics
         run: python3 scripts/apply-v060-fixes.py
 
+      - name: Apply v0.7.0 crash-resilience fixes
+        run: python3 scripts/apply-v070-crash-resilience.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
