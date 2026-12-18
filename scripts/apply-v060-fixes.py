@@ -1,6 +1,8 @@
 from pathlib import Path
 
 repo_root = Path(__file__).resolve().parent
+if repo_root.name == "scripts":
+    repo_root = repo_root.parent
 root = repo_root / "BlockBlastHelper/app/src/main/java/com/example/blockblasthelper"
 
 def once(src, old, new, label):
@@ -31,22 +33,24 @@ overlay.write_text(s)
 
 solver = root / "GameSolver.kt"
 s = solver.read_text()
-s = once(s,
-"""        if (pieces.isEmpty()) return Plan(emptyList(), "กำลังรอชิ้นส่วนชุดใหม่ • อ่านกระดานต่อเนื่อง", boardLeft, boardTop, cellSize, stateSignature)
-""",
-"""        val scanDiagnostic = "อ่านกระดาน $occupiedCells/64 ช่อง • พบชิ้นส่วน \${pieces.size}/3"
-        if (pieces.isEmpty()) return Plan(emptyList(), "ยังไม่พบชิ้นส่วน • $scanDiagnostic", boardLeft, boardTop, cellSize, stateSignature)
-""", "diagnostic for empty tray")
+dollar = chr(36)
+old_empty = '        if (pieces.isEmpty()) return Plan(emptyList(), "กำลังรอชิ้นส่วนชุดใหม่ • อ่านกระดานต่อเนื่อง", boardLeft, boardTop, cellSize, stateSignature)'
+new_empty = (
+    '        val scanDiagnostic = "อ่านกระดาน $occupiedCells/64 ช่อง • พบชิ้นส่วน '
+    + dollar + '{pieces.size}/3"\n'
+    + '        if (pieces.isEmpty()) return Plan(emptyList(), "ยังไม่พบชิ้นส่วน • $scanDiagnostic", boardLeft, boardTop, cellSize, stateSignature)'
+)
+s = once(s, old_empty, new_empty, "diagnostic for empty tray")
+
 s = once(s,
 """        if (best.moves.isEmpty()) return Plan(emptyList(), "ไม่มีชิ้นส่วนใดวางลงกระดานได้แล้ว", boardLeft, boardTop, cellSize, stateSignature)
 """,
 """        if (best.moves.isEmpty()) return Plan(emptyList(), "ไม่มีชิ้นส่วนใดวางลงกระดานได้ • $scanDiagnostic", boardLeft, boardTop, cellSize, stateSignature)
 """, "diagnostic for no placement")
-s = once(s,
-"""        val extra = "\\nพบชิ้นส่วนที่ยังเหลือ \${pieces.size} ชิ้น • คำนวณจากชิ้นที่เห็นจริง"
-""",
-"""        val extra = "\\n$scanDiagnostic • คำนวณจากชิ้นส่วนที่ตรวจพบจริง"
-""", "diagnostic in summary")
+
+old_extra = '        val extra = "\\\\nพบชิ้นส่วนที่ยังเหลือ ' + dollar + '{pieces.size} ชิ้น • คำนวณจากชิ้นที่เห็นจริง"'
+new_extra = '        val extra = "\\\\n$scanDiagnostic • คำนวณจากชิ้นส่วนที่ตรวจพบจริง"'
+s = once(s, old_extra, new_extra, "diagnostic in summary")
 solver.write_text(s)
 
 gradle = repo_root / "BlockBlastHelper/app/build.gradle.kts"
