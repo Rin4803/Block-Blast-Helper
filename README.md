@@ -1,12 +1,14 @@
-# Block Blast Helper v0.6.0
+# Block Blast Helper v0.8.0
 
-Android helper for Block Blast. It scans the live board and visible tray slots, then draws numbered placement outlines over the board.
+Android helper for Block Blast with automatic board scans, shape-by-shape move guidance, and optional one-piece-at-a-time AUTO.
 
-## v0.6.0 fixes
+## v0.8.0 recognition and speed changes
 
-- Removed a duplicate screen-coordinate translation from the full-screen rainbow overlay. The overlay now draws in its own full-screen coordinate space, avoiding a second offset that could place all hints outside the visible area.
-- Added live scan diagnostics to the floating panel: detected occupied board cells out of 64 and detected tray pieces out of 3.
-- Retains automatic board scanning, rainbow outlines, numbered move order, and one-piece-at-a-time AUTO validation.
+- Replaces fixed 3×3 tray sample points with connected-component detection of individual tile faces. It groups components into the three trays, reconstructs each shape on a 3×3 lattice, and uses the exact detected center of the first occupied tile as the drag start.
+- Counts and reports actual tile cells per piece (for example, piece 1: 2 cells; piece 2: 1 cell; piece 3: 3 cells).
+- Uses luminance for board occupancy instead of a green-only test, supporting both green and gold tile themes.
+- Captures at most one analysis frame every 350 ms and checks for a new frame after hiding the rainbow overlay, preventing stale frames containing the previous guide from being read.
+- Runs foreground polling and board analysis more frequently without creating a bitmap for every display frame.
 
 ## First-time setup
 
@@ -15,10 +17,10 @@ Android helper for Block Blast. It scans the live board and visible tray slots, 
 3. Start screen capture and grant Android's screen-capture permission.
 4. Enable the helper's Accessibility service.
 5. Grant display-over-other-apps permission.
-6. Open Block Blast. The helper reads the board and draws numbered placement outlines.
-7. Check that the outlines match empty cells before enabling AUTO.
+6. Open Block Blast. The helper reads the board and all three tray slots automatically.
+7. Confirm the displayed cell counts and rainbow outlines before enabling AUTO.
 
-The overlay controls are menu collapse, AUTO on/off, and hints on/off.
+The overlay controls are menu collapse, AUTO on/off, and hints on/off. AUTO places one piece, waits for the game to settle, then scans again before the next move.
 
 ## Build APK
 
@@ -35,12 +37,14 @@ python3 -c "import base64,zlib; exec(zlib.decompress(base64.b64decode(open('scri
 python3 scripts/apply-v040b.py
 python3 scripts/apply-v050-fixes.py
 python3 scripts/apply-v060-fixes.py
+python3 scripts/apply-v070-crash-resilience.py
+python3 scripts/apply-v080-recognition-speed.py
 cd BlockBlastHelper
 gradle assembleDebug
 ```
 
 ## Limitations
 
-GitHub Actions confirms compilation and packaging; it cannot emulate your phone's real screen capture or touch gestures. The reader remains calibrated against the supplied 691×1536 game layout, so other screen layouts may need further calibration. Check the numbered outlines before enabling AUTO. AUTO stops if a move does not appear to register.
+The connected-component detector is calibrated for the supplied 8×8 board and the visible 3×3 piece tray. It has been checked against supplied green- and gold-tile screenshots; other game skins, board scales, or tray layouts may require calibration. GitHub Actions confirms compilation and packaging, but cannot verify touch coordinates on the user's device. Check the counted cells and rainbow outlines before enabling AUTO.
 
 Screenshots are processed locally on device and are not uploaded to an external server.
