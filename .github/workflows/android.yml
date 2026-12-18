@@ -45,6 +45,9 @@ jobs:
       - name: Extract Android source
         run: tar -xJf BlockBlastHelper-Source.tar.xz
 
+      - name: Apply v0.3.0 source fixes
+        run: python3 scripts/apply-v030-fixes.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
