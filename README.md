@@ -1,23 +1,15 @@
-# Block Blast Helper v0.9.0
+# Block Blast Helper v1.0.0
 
-Android helper for Block Blast. It scans the live board and visible tray pieces, then draws the currently actionable placement over the board.
+Android helper for Block Blast with automatic board scans, shape-by-shape move guidance, labelled tray pieces, and optional one-piece-at-a-time AUTO.
 
-## v0.9.0 guide correctness
+## v1.0.0 changes
 
-- Shows only the first move that can be applied to the board as it exists now. Later simulated moves are not drawn together because completing rows or columns changes the board and invalidates those later coordinates.
-- After a placement, the helper scans the changed board again and then presents the next move.
-- The guide badge now identifies the actual tray piece number (left, middle, right), rather than the move order.
-- The status panel lists each detected piece's bounding dimensions and exact cell count, then lists the exact row/column cells for the active placement.
-- Positions the guide using the overlay View's measured on-screen origin to account for Android status-bar insets.
-- Clips rainbow outlines to the board frame so no guidance is drawn outside the 8×8 grid.
-
-## v0.8.0 recognition and speed changes
-
-- Detects individual bright square tile faces by connected components and reconstructs each 3×3 tray shape.
-- Uses the exact detected center of the first occupied tray tile as the AUTO drag origin.
-- Reports the actual number of tile cells in each piece.
-- Uses luminance for board occupancy and scans fresh frames after temporarily hiding the hint layer.
-- Limits frame conversion and scan polling to reduce latency without creating bitmaps for every display frame.
+- The rainbow overlay remains visible while scanning. The detector samples board-cell centers and reads tray blocks in a separate lower-screen region, so hiding the guide for every scan is unnecessary and caused visible blinking.
+- Identical board states no longer reset the hint view on each scan.
+- Draws a 1, 2, or 3 badge directly beside the detected anchor tile of each of the three bottom tray pieces.
+- Keeps only the first actionable placement highlighted. Once it is placed, the app scans the changed board and calculates the next piece's placement.
+- Uses a straight center-to-center AUTO drag instead of a long cubic curve, with a small early-release compensation and a shorter gesture duration.
+- Keeps the existing detected tray anchor and one-piece-at-a-time verification.
 
 ## First-time setup
 
@@ -26,10 +18,10 @@ Android helper for Block Blast. It scans the live board and visible tray pieces,
 3. Start screen capture and grant Android's screen-capture permission.
 4. Enable the helper's Accessibility service.
 5. Grant display-over-other-apps permission.
-6. Open Block Blast. The helper reads the board and tray pieces automatically.
-7. Check the single numbered outline and row/column locations before enabling AUTO.
+6. Open Block Blast. The helper reads the board and the three tray pieces automatically.
+7. Confirm the three number badges and the single rainbow placement outline before enabling AUTO.
 
-The overlay controls are menu collapse, AUTO on/off, and hints on/off. AUTO places one piece, waits for the game to settle, then scans again before the next move.
+The overlay controls are menu collapse, AUTO on/off, and hints on/off.
 
 ## Build APK
 
@@ -49,12 +41,13 @@ python3 scripts/apply-v060-fixes.py
 python3 scripts/apply-v070-crash-resilience.py
 python3 scripts/apply-v080-recognition-speed.py
 python3 scripts/apply-v090-actionable-guides.py
+python3 scripts/apply-v100-stable-guides.py
 cd BlockBlastHelper
 gradle assembleDebug
 ```
 
 ## Limitations
 
-The tray detector is calibrated for the supplied 8×8 board and 3-piece tray layout. Other skins, screen ratios, and game UI layouts may need calibration. GitHub Actions confirms compilation and packaging but cannot verify actual touch gestures on the user's phone. Confirm the active piece number and exact target cells before enabling AUTO.
+The tray detector is calibrated for the supplied 8×8 board and three-piece tray layout. Other skins, screen ratios, and game UI layouts may need calibration. GitHub Actions confirms compilation and packaging but cannot verify real touch gestures on the user's phone. Confirm the active numbered piece and target outline before enabling AUTO. The small early-release adjustment is a tuning measure and may need device-specific refinement.
 
 Screenshots are processed locally on device and are not uploaded to an external server.
