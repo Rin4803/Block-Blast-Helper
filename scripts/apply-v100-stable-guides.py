@@ -148,11 +148,13 @@ o = once(o,
 """            canvas.restore()
             // Number each real tray piece at its detected anchor tile.
             val trayBadgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE817243A.toInt() }
-            val trayBadgeRadius = cell * 0.125f
-            labelPaint.textSize = cell * 0.17f
+            val trayBadgeRadius = cell * 0.11f
+            labelPaint.textSize = cell * 0.15f
             for (piece in active.trayPieces) {
-                val badgeX = piece.sourceAnchorX - cell * 0.20f
-                val badgeY = piece.sourceAnchorY - cell * 0.20f
+                // Keep the badge just outside the detected tile so it does not cover
+                // the bright face that the tray recognizer samples.
+                val badgeX = piece.sourceAnchorX - cell * 0.34f
+                val badgeY = piece.sourceAnchorY - cell * 0.34f
                 canvas.drawCircle(badgeX, badgeY, trayBadgeRadius, trayBadgePaint)
                 canvas.drawText("${piece.index + 1}", badgeX, badgeY + cell * 0.055f, labelPaint)
             }
