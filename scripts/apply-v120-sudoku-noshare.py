@@ -441,7 +441,7 @@ a = replace_once(a,
         screenshotInFlight = true
         val executor = Executor { command -> mainHandler.post(command) }
         try {
-            takeScreenshot(Display.DEFAULT_DISPLAY, executor, object : TakeScreenshotCallback() {
+            takeScreenshot(Display.DEFAULT_DISPLAY, executor, object : TakeScreenshotCallback {
                 override fun onSuccess(screenshot: ScreenshotResult) {
                     screenshotInFlight = false
                     if (!noShareCaptureEnabled) return
