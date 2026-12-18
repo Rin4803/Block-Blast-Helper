@@ -86,9 +86,6 @@ s = replace_once(s,
     private var lastScanRequestAt = 0L
 """, "overlay state")
 s = replace_once(s,
-"""            setOnClickListener { toggleMenu() }
-""", "", "remove header click listener")
-s = replace_once(s,
 """        val firstRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         firstRow.addView(makeButton("เปิดเกม") { openSelectedGame() })
         firstRow.addView(makeButton("สแกน") { scanBoard(isRealtime = false) })
