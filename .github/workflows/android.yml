@@ -66,6 +66,9 @@ jobs:
       - name: Apply v0.8.0 tray recognition and faster fresh-frame scanning
         run: python3 scripts/apply-v080-recognition-speed.py
 
+      - name: Apply v0.9.0 actionable guide and exact overlay alignment
+        run: python3 scripts/apply-v090-actionable-guides.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
