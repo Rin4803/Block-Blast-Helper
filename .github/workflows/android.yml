@@ -48,6 +48,9 @@ jobs:
       - name: Apply v0.3.0 source fixes
         run: python3 scripts/apply-v030-fixes.py
 
+      - name: Apply v0.4.0 rainbow placement and safe auto-drag
+        run: python3 -c "import base64,zlib; exec(zlib.decompress(base64.b64decode(open('scripts/apply-v040.py.z','rb').read())))"
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
