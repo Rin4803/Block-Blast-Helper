@@ -1,62 +1,49 @@
-# Block Blast Helper v0.2.0
+# Block Blast Helper v0.5.0
 
-แอป Android สำหรับช่วยเล่น Block Blast โดยมีปุ่มเปิดเกมที่เลือกได้ และระบบสแกนกระดานซ้ำอัตโนมัติเมื่อ Accessibility ตรวจพบว่าเกมนั้นอยู่ด้านหน้า
+Android helper for Block Blast. The app scans the live board and all visible tray slots, then draws numbered placement shapes directly over the board.
 
-## ความสามารถในรุ่นนี้
+## v0.5.0 fixes
 
-- เลือกเกมจากแอปที่ติดตั้งอยู่ในเครื่อง และบันทึกแอปที่เลือกไว้
-- กด **เปิดเกมที่เลือก** จากหน้า Helper หรือกด **เปิดเกม** บนปุ่มลอยเพื่อเข้าเกมทันที
-- ใช้ MediaProjection จับภาพหน้าจอแบบต่อเนื่อง
-- ตรวจจับแอปเป้าหมายจาก Accessibility window events
-- เมื่อเข้าเกมที่เลือก จะสแกนกระดานและชิ้นส่วนใหม่ประมาณทุก 1–2 วินาที
-- คำนวณลำดับวางและแสดงคำแนะนำบนปุ่มลอย
-- กด AUTO เพื่อเริ่มลากชิ้นส่วนด้วย Accessibility Gesture
+- Corrected the third tray's horizontal anchor. The previous value shifted the L-piece scan left and missed its upper tile, reading the L as a three-tile line.
+- Corrected AUTO's pickup coordinate. Tray scan points were already tile centers, but AUTO added another half-tile offset, starting the gesture between blocks.
+- Recalibrated the 8×8 board's inner tile-grid bounds against the supplied 691×1536 capture.
+- Aligns the rainbow hint layer with the MediaProjection screen origin when the floating window is inset below the status bar.
+- Hides the helper's own hint layer briefly while taking each scan frame, so glowing edges and number markers do not affect board recognition.
+- Gives each planned block a distinct moving rainbow phase and a small sequence number (1, 2, 3), making adjacent pieces easier to tell apart.
+- AUTO continues one move at a time and rescans the board before proceeding; it stops if the board/tray state does not change.
 
-## ตั้งค่าครั้งแรก
+## First-time setup
 
-1. ติดตั้งและเปิด Block Blast Helper
-2. กด **เลือกเกม Block Blast** แล้วเลือกเกมที่ติดตั้งอยู่ในเครื่อง
-3. กด **เริ่มอ่านหน้าจอแบบเรียลไทม์** และอนุญาตจับภาพหน้าจอเมื่อ Android ถาม
-4. กด **เปิดสิทธิ์ Accessibility** แล้วเปิดบริการ Block Blast Helper ในการตั้งค่า
-5. กด **อนุญาตปุ่มลอย** และอนุญาตแสดงทับแอปอื่น
-6. กด **เปิดเกมที่เลือก** หรือกดปุ่ม **เปิดเกม** บนปุ่มลอย
-7. เมื่อเข้าหน้ากระดานที่มีชิ้นส่วนครบ 3 ชิ้น ระบบจะสแกนเองโดยไม่ต้องกดสแกนทุกครั้ง
+1. Install and open the helper.
+2. Choose the installed Block Blast app.
+3. Start screen capture and grant Android's screen-capture permission.
+4. Enable the helper's Accessibility service.
+5. Grant display-over-other-apps permission.
+6. Open Block Blast. The helper reads the board and draws numbered placement outlines.
+7. Check that the outlines match the empty cells before turning on AUTO.
 
-## การใช้งาน
+The overlay controls are menu collapse, AUTO on/off, and hints on/off.
 
-ปุ่มลอยมีคำสั่ง **เปิดเกม**, **สแกน**, **แนะนำ**, **AUTO**, และ **ปิดปุ่มลอย**
+## Build APK
 
-ระบบอ่านภาพอย่างต่อเนื่อง แต่ไม่ลากชิ้นส่วนเองจนกว่าจะกด AUTO เพื่อป้องกันการวางผิดจังหวะหรือวางบนหน้าจอที่ไม่ใช่เกม กระดานที่อ่านไม่สำเร็จจะแสดงข้อความผิดพลาดแทนการใช้แผนเก่า
+GitHub Actions builds `assembleDebug` on pushes to `main`, pull requests, or manual workflow dispatch. Open the latest successful **Android Debug APK** run and download the `BlockBlastHelper-debug-apk` artifact.
 
-## Build APK ผ่าน GitHub Actions
+## Build locally
 
-เมื่อ push ไปยัง `main` หรือเปิด Pull Request ระบบจะ build `assembleDebug` และแนบ APK เป็น Actions artifact
-
-1. เปิดแท็บ **Actions**
-2. เลือก workflow **Android Debug APK**
-3. เปิด run ล่าสุดที่สำเร็จ
-4. ดาวน์โหลด artifact ชื่อ `BlockBlastHelper-debug-apk`
-
-## Build ในเครื่อง
-
-ต้องมี JDK 17, Android SDK Platform 35, Android Build Tools 35.0.0 และ Gradle 8.7
+Requirements: JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Gradle 8.7.
 
 ```bash
 tar -xJf BlockBlastHelper-Source.tar.xz
+python3 scripts/apply-v030-fixes.py
+python3 -c "import base64,zlib; exec(zlib.decompress(base64.b64decode(open('scripts/apply-v040.py.z','rb').read())))"
+python3 scripts/apply-v040b.py
+python3 scripts/apply-v050-fixes.py
 cd BlockBlastHelper
 gradle assembleDebug
 ```
 
-APK จะอยู่ที่ `app/build/outputs/apk/debug/app-debug.apk`
+## Limitations
 
-## ข้อจำกัด
+The workflow verifies that the Android project compiles and packages. It cannot emulate actual touch input on the user's phone. The reader calibration is based on the supplied 691×1536 Block Blast layout; substantially different aspect ratios or game UI layouts may need a separate calibration. Check that numbered rainbow outlines sit inside the intended cells before enabling AUTO. AUTO stops if a move does not appear to register.
 
-- การจับภาพหน้าจอต้องได้รับอนุญาตจาก Android ทุกครั้งที่เริ่ม MediaProjection ใหม่
-- การตรวจจับเกมอัตโนมัติต้องเปิดบริการ Accessibility ไว้
-- ตัวอ่านกระดานรุ่นนี้ยังอ้างอิงตำแหน่ง UI ของเกม Block Blast แนวตั้ง 8×8 จากภาพตัวอย่าง จึงอาจต้องปรับเทียบกับเกมเวอร์ชันหรืออัตราส่วนหน้าจอที่ต่างออกไป
-- AUTO ใช้พิกัดจากภาพที่อ่านได้ ควรตรวจแผนก่อนกด และทดสอบบนเครื่องจริงก่อนใช้งานต่อเนื่อง
-- ยังไม่รับประกันความแม่นยำในทุกอุปกรณ์และทุกเวอร์ชันของเกม
-
-## ความเป็นส่วนตัว
-
-ภาพหน้าจอถูกประมวลผลในเครื่อง ไม่มีการส่งภาพหรือข้อมูลเกมไปยังเซิร์ฟเวอร์ภายนอก
+Screenshots are processed locally on device and are not uploaded to an external server.
