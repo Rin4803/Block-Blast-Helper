@@ -4,8 +4,6 @@ repo_root = Path(__file__).resolve().parent
 if repo_root.name == "scripts":
     repo_root = repo_root.parent
 root = repo_root / "BlockBlastHelper/app/src/main/java/com/example/blockblasthelper"
-solver = root / "GameSolver.kt"
-s = solver.read_text()
 
 def once(src, old, new, label):
     count = src.count(old)
@@ -13,6 +11,8 @@ def once(src, old, new, label):
         raise SystemExit(f"{label}: expected one match, found {count}")
     return src.replace(old, new, 1)
 
+solver = root / "GameSolver.kt"
+s = solver.read_text()
 s = once(s,
 """        val boardLeft = w * 0.053f
         val boardTop = h * 0.240f
@@ -23,12 +23,10 @@ s = once(s,
         val boardTop = h * 0.243f
         val boardSize = w * 0.883f
 """, "board calibration")
-
 s = once(s,
     "val trayCenters = floatArrayOf(w * 0.208f, w * 0.500f, w * 0.768f)",
     "val trayCenters = floatArrayOf(w * 0.208f, w * 0.500f, w * 0.792f)",
     "third tray center")
-
 s = once(s,
 """                    // sourceLeftX/sourceTopY are the top-left edge of the first occupied tile.
                     // Use its CENTER so the finger-to-piece offset matches the target cell center.
@@ -44,23 +42,22 @@ solver.write_text(s)
 
 overlay = root / "OverlayService.kt"
 s = overlay.read_text()
-
-old = """        val bitmap = CaptureService.getLatestFrame()
-        if (bitmap == null) {
+start = s.index("    private fun scanBoard(isRealtime: Boolean) {")
+end = s.index("    private fun runAuto() {", start)
+scan_method = """    private fun scanBoard(isRealtime: Boolean) {
+        if (autoRunning || !analyzing.compareAndSet(false, true)) return
+        lastScanRequestAt = System.currentTimeMillis()
+        if (!CaptureService.isCapturing || CaptureService.frameAgeMs() > 2_500L) {
             analyzing.set(false)
-            if (!isRealtime) setStatus("ยังไม่ได้รับภาพจาก Android")
+            if (!isRealtime) setStatus("ยังไม่มีภาพสด กรุณากลับไปหน้า Helper และเริ่มอ่านหน้าจอ")
             return
         }
-        if (!isRealtime) setStatus("กำลังอ่านกระดานและชิ้นส่วน...")
-        analyzer.execute {
-            try {
-                val result = GameSolver.solve(bitmap)
-                mainHandler.post {
-"""
-new = """        val wasHintVisible = hintView?.visibility == View.VISIBLE
+
+        // Do not let our own rainbow guides become input pixels for the next board scan.
+        val wasHintVisible = hintView?.visibility == View.VISIBLE
         if (wasHintVisible) hintView?.visibility = View.GONE
         if (!isRealtime) setStatus("กำลังอ่านกระดานและชิ้นส่วน...")
-        // Let MediaProjection deliver a clean frame without the helper's own rainbow outlines.
+
         mainHandler.postDelayed({
             val bitmap = CaptureService.getLatestFrame()
             if (wasHintVisible && hintsEnabled && targetIsForeground) {
@@ -71,32 +68,43 @@ new = """        val wasHintVisible = hintView?.visibility == View.VISIBLE
                 if (!isRealtime) setStatus("ยังไม่ได้รับภาพจาก Android")
                 return@postDelayed
             }
+
             analyzer.execute {
                 try {
                     val result = GameSolver.solve(bitmap)
                     mainHandler.post {
-"""
-s = once(s, old, new, "clean-frame scan start")
-
-old_end = """                    }
-                }
-            } catch (e: Exception) {
-                mainHandler.post {
-                    if (targetIsForeground || !isRealtime) {
-                        plan = null
-                        hintView?.updatePlan(null)
-                        setStatus("อ่านกระดานไม่ได้: ${e.message ?: "ไม่พบกระดาน/ชิ้นส่วน"}")
+                        if (targetIsForeground || !isRealtime) {
+                            if (autoMode && targetIsForeground && lastAutoSignature != null) {
+                                if (result.stateSignature == lastAutoSignature) {
+                                    autoNoProgressCount += 1
+                                    if (autoNoProgressCount >= 2) {
+                                        autoMode = false
+                                        autoButton?.text = "AUTO: ปิด"
+                                        lastAutoSignature = null
+                                        setStatus("ยังไม่พบการเปลี่ยนแปลงบนกระดาน • หยุด AUTO เพื่อป้องกันการลากซ้ำ")
+                                        plan = result
+                                        hintView?.updatePlan(if (hintsEnabled) result else null)
+                                    } else {
+                                        setStatus("กำลังตรวจซ้ำว่าชิ้นส่วนลงช่องแล้วหรือยัง...")
+                                        mainHandler.postDelayed({ scanBoard(isRealtime = true) }, 850L)
+                                    }
+                                    return@post
+                                } else {
+                                    lastAutoSignature = null
+                                    autoNoProgressCount = 0
+                                }
+                            }
+                            plan = result
+                            planCreatedAt = System.currentTimeMillis()
+                            hintView?.updatePlan(if (hintsEnabled) result else null)
+                            if (hintsEnabled) setStatus(result.summary)
+                            if (autoMode && targetIsForeground && !autoRunning && result.moves.isNotEmpty()) {
+                                mainHandler.postDelayed({ runAuto() }, 300L)
+                            } else if (autoMode && targetIsForeground && result.moves.isEmpty()) {
+                                setStatus("กำลังรอชิ้นส่วนชุดใหม่ • อ่านกระดานต่ออัตโนมัติ")
+                            }
+                        }
                     }
-                }
-            } finally {
-                bitmap.recycle()
-                analyzing.set(false)
-            }
-        }
-    }
-"""
-new_end = """                    }
-                }
                 } catch (e: Exception) {
                     mainHandler.post {
                         if (targetIsForeground || !isRealtime) {
@@ -112,15 +120,14 @@ new_end = """                    }
             }
         }, 120L)
     }
-"""
-s = once(s, old_end, new_end, "clean-frame scan end")
 
+"""
+s = s[:start] + scan_method + s[end:]
 s = once(s,
 """                val matrix = Matrix().apply { setRotate(phase + index * 65f, centerX, centerY) }
 """,
 """                val matrix = Matrix().apply { setRotate(phase + index * 120f, centerX, centerY) }
 """, "separate piece rainbow phases")
-
 old_draw = """                for (cellPos in cells) {
                     // Keep the center of each tile untouched: the screen reader samples there.
                     // The guide is an outline only, so it cannot be mistaken for a filled block.
@@ -142,7 +149,6 @@ new_draw = """                for (cellPos in cells) {
                     canvas.drawRoundRect(rect, radius, radius, edgePaint)
                 }
                 // Number each distinct placement near the outside corner of its first tile.
-                // Adjacent pieces can no longer read visually as one large rectangle.
                 val first = cells.minWithOrNull(compareBy<GameSolver.Cell> { it.r }.thenBy { it.c })!!
                 val badgeX = active.boardLeft + (move.col + first.c) * cell + cell * 0.19f
                 val badgeY = active.boardTop + (move.row + first.r) * cell + cell * 0.19f
@@ -153,7 +159,6 @@ new_draw = """                for (cellPos in cells) {
                 canvas.drawText("${index + 1}", badgeX, badgeY + cell * 0.065f, labelPaint)
 """
 s = once(s, old_draw, new_draw, "numbered piece guides")
-
 old = """            val phase = (SystemClock.uptimeMillis() % 5_000L) / 5_000f * 360f
             val cell = active.cellSize
             for ((index, move) in active.moves.withIndex()) {
@@ -210,5 +215,4 @@ access.write_text(a)
 build = repo_root / "BlockBlastHelper/app/build.gradle.kts"
 b = build.read_text().replace("versionCode = 4", "versionCode = 5").replace('versionName = "0.4.0"', 'versionName = "0.5.0"')
 build.write_text(b)
-
-print("Applied v0.5.0 calibrated reader, numbered rainbow guides and corrected auto-drag.")
+print("Applied v0.5.0 calibrated reader, numbered guides and precise AUTO.")
