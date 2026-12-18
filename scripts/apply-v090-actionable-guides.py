@@ -26,10 +26,9 @@ replacement = """        // Only the first move is actionable on the current boa
         val dimensions = pieces.sortedBy { it.index }.joinToString(" • ") {
             "ชิ้น ${it.index + 1}: ${it.width}×${it.height}/${it.cells.size}"
         }
-        val clearText = if (best.clears > 0) "\\\\nหลังวางตามลำดับจำลอง อาจเคลียร์รวม ${best.clears} แถว/คอลัมน์" else ""
-        val summary = firstLine + "\\\\nตำแหน่ง: " + targetCells +
-            "\\\\nรูปทรง: " + dimensions +
-            "\\\\nวางชิ้นนี้ก่อน แล้วระบบจะอ่านกระดานใหม่เพื่อบอกชิ้นถัดไป" + clearText
+        val summary = firstLine + "\\nตำแหน่ง: " + targetCells +
+            "\\nรูปทรง: " + dimensions +
+            "\\nวางชิ้นนี้ก่อน แล้วระบบจะอ่านกระดานใหม่เพื่อบอกชิ้นถัดไป"
         return Plan(best.moves, summary, boardLeft, boardTop, cellSize, stateSignature)"""
 s = s[:start] + replacement + s[end:]
 solver.write_text(s)
