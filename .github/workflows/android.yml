@@ -51,6 +51,9 @@ jobs:
       - name: Apply v0.4.0 rainbow placement and safe auto-drag
         run: python3 -c "import base64,zlib; exec(zlib.decompress(base64.b64decode(open('scripts/apply-v040.py.z','rb').read())))"
 
+      - name: Keep rainbow guide non-blocking and outline-only
+        run: python3 scripts/apply-v040b.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
