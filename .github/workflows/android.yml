@@ -75,6 +75,9 @@ jobs:
       - name: Apply v1.1.0 grid-based recognition and exact AUTO target
         run: python3 scripts/apply-v110-grid-recognition.py
 
+      - name: Apply v1.2.0 Sudoku and no-share Accessibility capture
+        run: python3 scripts/apply-v120-sudoku-noshare.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
