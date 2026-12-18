@@ -129,8 +129,8 @@ s = once(s,
 """                val matrix = Matrix().apply { setRotate(phase + index * 120f, centerX, centerY) }
 """, "separate piece rainbow phases")
 old_draw = """                for (cellPos in cells) {
-                    // Keep the center of each tile untouched: the screen reader samples there.
-                    // The guide is an outline only, so it cannot be mistaken for a filled block.
+                    // Keep tile centers clear because the reader samples there.
+                    // Only the perimeter glows, so the guide is never read as a filled tile.
                     val left = active.boardLeft + (move.col + cellPos.c) * cell + cell * 0.08f
                     val top = active.boardTop + (move.row + cellPos.r) * cell + cell * 0.08f
                     val rect = RectF(left, top, left + cell * 0.84f, top + cell * 0.84f)
