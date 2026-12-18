@@ -57,6 +57,9 @@ jobs:
       - name: Apply v0.5.0 calibrated reader and precise AUTO fixes
         run: python3 scripts/apply-v050-fixes.py
 
+      - name: Apply v0.6.0 visible overlay and scan diagnostics
+        run: python3 scripts/apply-v060-fixes.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
