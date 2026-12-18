@@ -15,7 +15,7 @@ overlay = root / "OverlayService.kt"
 s = overlay.read_text()
 s = once(s,
 """            // Convert physical screenshot coordinates into this overlay view's local space.
-            // Measure the real window origin rather than assuming a fixed status-bar height.
+            // This uses the actual on-screen origin instead of assuming a fixed status-bar height.
             val viewOrigin = IntArray(2)
             getLocationOnScreen(viewOrigin)
             canvas.save()
