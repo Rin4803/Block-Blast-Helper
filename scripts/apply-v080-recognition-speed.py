@@ -327,13 +327,13 @@ c = replace_once(
 """,
     "add fresh-frame accessors"
 )
-c = replace_once(c, "if (now - lastBitmapBuildAtMs < 450L)", "if (now - lastBitmapBuildAtMs < 250L)", "raise capture frame rate")
+c = replace_once(c, "if (now - lastBitmapBuildAtMs < 450L)", "if (now - lastBitmapBuildAtMs < 350L)", "raise capture frame rate")
 capture.write_text(c)
 
 overlay = root / "OverlayService.kt"
 o = overlay.read_text()
-o = replace_once(o, "mainHandler.postDelayed(this, 1_500L)", "mainHandler.postDelayed(this, 500L)", "faster foreground loop")
-o = replace_once(o, "System.currentTimeMillis() - lastScanRequestAt >= 1_200L", "System.currentTimeMillis() - lastScanRequestAt >= 650L", "faster scan cadence")
+o = replace_once(o, "mainHandler.postDelayed(this, 1_500L)", "mainHandler.postDelayed(this, 350L)", "faster foreground loop")
+o = replace_once(o, "System.currentTimeMillis() - lastScanRequestAt >= 1_200L", "System.currentTimeMillis() - lastScanRequestAt >= 450L", "faster scan cadence")
 
 start = o.index("    private fun scanBoard(isRealtime: Boolean) {")
 end = o.index("    private fun runAuto() {", start)
