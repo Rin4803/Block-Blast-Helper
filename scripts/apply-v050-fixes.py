@@ -165,19 +165,12 @@ old = """            val phase = (SystemClock.uptimeMillis() % 5_000L) / 5_000f 
 """
 new = """            val phase = (SystemClock.uptimeMillis() % 5_000L) / 5_000f * 360f
             val cell = active.cellSize
-            // The floating window may start below the system status-bar inset, while
-            // MediaProjection coordinates start at the physical screen's top edge.
-            val insetId = resources.getIdentifier("status_bar_height", "dimen", "android")
-            val fallbackInset = if (insetId != 0) resources.getDimensionPixelSize(insetId) else 0
-            val reportedInset = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                rootWindowInsets?.getInsets(android.view.WindowInsets.Type.statusBars())?.top ?: 0
-            } else {
-                @Suppress("DEPRECATION")
-                rootWindowInsets?.systemWindowInsetTop ?: 0
-            }
-            val topInset = if (reportedInset > 0) reportedInset else fallbackInset
+            // Convert physical screenshot coordinates into this overlay view's local space.
+            // This uses the actual on-screen origin instead of assuming a fixed status-bar height.
+            val viewOrigin = IntArray(2)
+            getLocationOnScreen(viewOrigin)
             canvas.save()
-            canvas.translate(0f, -topInset.toFloat())
+            canvas.translate(-viewOrigin[0].toFloat(), -viewOrigin[1].toFloat())
             for ((index, move) in active.moves.withIndex()) {
 """
 s = once(s, old, new, "overlay coordinate origin")
