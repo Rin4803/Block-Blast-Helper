@@ -591,6 +591,7 @@ a = once(a,
 f.write_text(a)
 
 # Show explicit Accessibility screenshot status in the floating panel.
+overlay = pkg / "OverlayService.kt"
 o = overlay.read_text()
 o = once(o,
 """            } else if (CaptureService.frameAgeMs() > 2_500L) {
