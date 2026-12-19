@@ -78,6 +78,9 @@ jobs:
       - name: Apply v1.2.0 Sudoku and no-share Accessibility capture
         run: python3 scripts/apply-v120-sudoku-noshare.py
 
+      - name: Apply v1.3.0 AUTO stability and full Sudoku solution
+        run: python3 scripts/apply-v130-auto-sudoku-capture.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
