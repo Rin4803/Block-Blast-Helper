@@ -29,6 +29,22 @@ xml.write_text("""<?xml version="1.0" encoding="utf-8"?>
     android:description="@string/accessibility_service_description" />
 """)
 
+# Ensure the description string exists in this project.
+values_dir = app / "src/main/res/values"
+values_dir.mkdir(parents=True, exist_ok=True)
+strings_file = values_dir / "strings.xml"
+if strings_file.exists():
+    strings = strings_file.read_text()
+    if "accessibility_service_description" not in strings:
+        strings = strings.replace("</resources>", '    <string name="accessibility_service_description">Block Blast Helper screen reading and drag assistance</string>\n</resources>')
+    strings_file.write_text(strings)
+else:
+    strings_file.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Block Blast Helper screen reading and drag assistance</string>
+</resources>
+""")
+
 # Add display frame dimensions to every move and whole-grid metadata to the plan.
 f = pkg / "GameSolver.kt"
 s = f.read_text()
