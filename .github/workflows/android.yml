@@ -87,6 +87,9 @@ jobs:
       - name: Apply v1.4.1 no-share setup and recording guidance
         run: python3 scripts/apply-v141-ui-guidance.py
 
+      - name: Apply v1.5.0 tray-shape quality scoring and live Sudoku refresh
+        run: python3 scripts/apply-v150-tray-sudoku-live.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
