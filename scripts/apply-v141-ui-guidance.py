@@ -8,12 +8,16 @@ pkg = app / "src/main/java/com/example/blockblasthelper"
 
 main = pkg / "MainActivity.kt"
 m = main.read_text()
-old = 'text = "ตั้งค่าครั้งแรก:\\\\n1. เลือกเกมที่ติดตั้งไว้\\\\n2. อนุญาตจับภาพหน้าจอเมื่อ Android แสดงคำขอ\\\\n3. เปิดบริการ Accessibility และอนุญาตแสดงทับแอปอื่น\\\\n4. กด ‘เปิดเกมที่เลือก’ หรือกดปุ่ม ‘เกม’ บนปุ่มลอย\\\\n\\\\nเปิด Accessibility และปุ่มลอยก่อน • โหมดไม่แชร์จอใช้ Android 11+ • AUTO จะรอเกมจบแอนิเมชันโดยไม่ปิดเอง • Sudoku แสดงเฉลยครบทั้งกระดาน"'
-new = 'text = "ตั้งค่าครั้งแรก:\\\\n1. เลือกเกมที่ติดตั้งไว้\\\\n2. เปิดบริการ Accessibility ของ Helper\\\\n3. อนุญาตแสดงทับแอปอื่น\\\\n4. กด ‘เปิดเกมที่เลือก’ เพื่อเริ่มอ่านแบบไม่แชร์หน้าจอ (Android 11+)\\\\n5. ใช้ ‘สำรองเท่านั้น: อ่านแบบแชร์หน้าจอ’ เฉพาะเมื่อ Android ปฏิเสธ Accessibility Screenshot\\\\n\\\\nต้องการส่งคลิปทดสอบ: เปิด Screen Record จาก Quick Settings แล้วอัดขณะเล่นได้ ตัวบันทึกหน้าจอทำงานแยกจากระบบอ่านของ Helper • Sudoku เฉลยจะค้างไว้จนกดสแกนใหม่"'
-if old not in m:
-    raise SystemExit("Old setup note not found")
-m = m.replace(old, new, 1)
+lines = m.splitlines()
+for i, line in enumerate(lines):
+    if 'text = "ตั้งค่าครั้งแรก:' in line:
+        lines[i] = '            text = "ตั้งค่าครั้งแรก:\\n1. เลือกเกมที่ติดตั้งไว้\\n2. เปิดบริการ Accessibility ของ Helper\\n3. อนุญาตแสดงทับแอปอื่น\\n4. กด ‘เปิดเกมที่เลือก’ เพื่อเริ่มอ่านแบบไม่แชร์หน้าจอ (Android 11+)\\n5. ใช้ ‘สำรองเท่านั้น: อ่านแบบแชร์หน้าจอ’ เฉพาะเมื่อ Android ปฏิเสธ Accessibility Screenshot\\n\\nต้องการส่งคลิปทดสอบ: เปิด Screen Record จาก Quick Settings แล้วอัดขณะเล่นได้ ตัวบันทึกหน้าจอทำงานแยกจากระบบอ่านของ Helper • Sudoku เฉลยจะค้างไว้จนกดสแกนใหม่"'
+        break
+else:
+    raise SystemExit("Setup note line not found")
+m = "\\n".join(lines) + "\\n"
 main.write_text(m)
+
 
 build = app / "build.gradle.kts"
 g = build.read_text()
