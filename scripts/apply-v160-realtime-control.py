@@ -193,9 +193,10 @@ o = once(
 """,
 """    private var lastScanRequestAt = 0L
     private var lastSubmittedFrameAtMs = 0L
+    private var planFrameTimestamp = 0L
     private var lastMessage = ""
 """,
-    "track last submitted frame"
+    "track submitted and displayed plan frames"
 )
 o = once(
     o,
@@ -303,6 +304,41 @@ o = once(
 """,
     "discard outdated solver results"
 )
+o = once(
+    o,
+"""        if (System.currentTimeMillis() - planCreatedAt > 4_000L) {
+            plan = null
+            setStatus("แผนเก่าแล้ว กำลังอ่านกระดานใหม่ก่อนวาง")
+            scanBoard(isRealtime = true)
+            return
+        }
+""",
+"""        val newestFrameAt = CaptureService.latestFrameAtMs()
+        if (System.currentTimeMillis() - planCreatedAt > 4_000L ||
+            planFrameTimestamp == 0L || newestFrameAt - planFrameTimestamp > 750L
+        ) {
+            plan = null
+            planFrameTimestamp = 0L
+            setStatus("ภาพล่าสุดเปลี่ยนแล้ว • อ่านเฟรมล่าสุดก่อนสั่งลาก")
+            scanBoard(isRealtime = true)
+            return
+        }
+""",
+    "reject stale plan before AUTO drag"
+)
+
+o = once(
+    o,
+"""        autoRunning = true
+        lastAutoSignature = current.stateSignature
+""",
+"""        autoRunning = true
+        planFrameTimestamp = 0L
+        lastAutoSignature = current.stateSignature
+""",
+    "clear used plan frame before drag"
+)
+
 # AUTO moves should use the newest result; shorten post-gesture recheck to match faster
 # frame capture while still allowing the game to process the drop.
 o = once(
@@ -322,9 +358,10 @@ o = once(
 """,
 """        plan = result
         planCreatedAt = System.currentTimeMillis()
+        planFrameTimestamp = frameTimestamp
         hintView?.updatePlan(if (hintsEnabled) result else null)
 """,
-    "retain result update block"
+    "bind plan to exact analysed frame"
 )
 # Rainbow guide should update at ~20fps rather than ~9fps without changing placement.
 o = once(
