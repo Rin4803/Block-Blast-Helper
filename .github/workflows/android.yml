@@ -93,6 +93,9 @@ jobs:
       - name: Apply v1.6.0 real-time frames and precise gesture control
         run: python3 scripts/apply-v160-realtime-control.py
 
+      - name: Apply v1.6.1 Android capture rate limits and fast mode
+        run: python3 scripts/apply-v161-fast-vs-noshare.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
