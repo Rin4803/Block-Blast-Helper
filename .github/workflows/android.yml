@@ -90,6 +90,9 @@ jobs:
       - name: Apply v1.5.0 tray-shape quality scoring and live Sudoku refresh
         run: python3 scripts/apply-v150-tray-sudoku-live.py
 
+      - name: Apply v1.6.0 real-time frames and precise gesture control
+        run: python3 scripts/apply-v160-realtime-control.py
+
       - name: Assemble debug APK
         working-directory: BlockBlastHelper
         run: gradle --no-daemon assembleDebug
