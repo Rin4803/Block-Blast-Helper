@@ -104,8 +104,8 @@ a = once(
 )
 # Prevent overlapping gestures and give each call a single completion callback.
 a = a.replace(
-    "import java.util.concurrent.Executors\\n",
-    "import java.util.concurrent.Executors\\nimport java.util.concurrent.atomic.AtomicBoolean\\n"
+    "import java.util.concurrent.Executors" + chr(10),
+    "import java.util.concurrent.Executors" + chr(10) + "import java.util.concurrent.atomic.AtomicBoolean" + chr(10)
 )
 a = once(
     a,
