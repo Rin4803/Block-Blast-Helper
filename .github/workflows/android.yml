@@ -3,12 +3,14 @@ name: Android Debug APK
 on:
   push:
     branches: [main]
+    tags:
+      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -107,6 +109,26 @@ jobs:
           path: BlockBlastHelper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub Release with APK
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'ci: add GitHub Release publishing')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          APK="BlockBlastHelper/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF#refs/tags/}"
+          else
+            RELEASE_TAG="v1.6.1"
+          fi
+
+          gh release create "$RELEASE_TAG" \
+            "$APK#Block Blast Helper APK (Debug)" \
+            --title "Block Blast Helper $RELEASE_TAG" \
+            --generate-notes \
+            --target "$GITHUB_SHA"
 
       - name: Upload patched Android source for runtime review
         uses: actions/upload-artifact@v7
